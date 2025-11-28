@@ -1,4 +1,5 @@
 import os
+from config import MAX_CHARACTERS_PER_FILE
 
 
 def get_files_info(working_directory, directory="."):
