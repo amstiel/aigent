@@ -7,15 +7,24 @@ from config import FILE_EXECUTION_TIMEOUT_IN_SECONDS
 
 schema_run_python_file = types.FunctionDeclaration(
     name="run_python_file",
-    description="Runs a Python file.",
+    description="Executes a Python file within the working directory and returns the output from the interpreter.",
     parameters=types.Schema(
         type=types.Type.OBJECT,
         properties={
             "file_path": types.Schema(
                 type=types.Type.STRING,
-                description="The path to the Python file to run, relative to the working directory.",
+                description="Path to the Python file to execute, relative to the working directory.",
+            ),
+            "args": types.Schema(
+                type=types.Type.ARRAY,
+                items=types.Schema(
+                    type=types.Type.STRING,
+                    description="Optional arguments to pass to the Python file.",
+                ),
+                description="REALLY optional arguments to pass to the Python file. You may not need to provide them.Defaults to an empty list.",
             ),
         },
+        required=["file_path"],
     ),
 )
 

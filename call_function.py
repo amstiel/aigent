@@ -15,7 +15,7 @@ function_by_name = {
 
 def call_function(function_call_part, verbose=False):
     function_name = function_call_part.name
-    function_args = function_call_part.args
+    function_args = dict(function_call_part.args)
     default_working_dir = "./calculator"
 
     if verbose:
@@ -23,10 +23,10 @@ def call_function(function_call_part, verbose=False):
     else:
         print(f" - Calling function: {function_name}")
 
+    function_args["working_directory"] = default_working_dir
+
     if function_name in function_by_name:
-        function_result = function_by_name[function_name](
-            default_working_dir, **function_args
-        )
+        function_result = function_by_name[function_name](**function_args)
 
         return types.Content(
             role="tool",
