@@ -15,3 +15,6 @@ dependencies = [
 pythonVersion = "3.12"
 typeCheckingMode = "basic"
 useLibraryCodeForTypes = true
+
+[tool.ruff]
+extend-select = ["I"]

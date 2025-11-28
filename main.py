@@ -1,22 +1,21 @@
 import os
 import sys
-from google import genai
+
 from dotenv import load_dotenv
+from google import genai
 from google.genai import types
 
 from call_function import call_function
+from config import MAX_AGENT_ITERATIONS
 from functions.available_functions import available_functions
 
-
 load_dotenv()
-
-is_verbose = False
 
 api_key = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key)
 
 system_prompt = """
-You are a helpful AI coding agent.
+You are a helpful AI coding agent
 
 When a user asks a question or makes a request, make a function call plan. You can perform the following operations:
 
@@ -38,8 +37,9 @@ def main():
         print("Error: Please provide a prompt")
         sys.exit(1)
 
+    is_verbose = False
+
     if "--verbose" in sys.argv:
-        global is_verbose
         is_verbose = True
         sys.argv.remove("--verbose")
 
@@ -50,7 +50,7 @@ def main():
         types.Content(role="user", parts=[types.Part(text=prompt)]),
     ]
 
-    while iterations < 20:
+    while iterations < MAX_AGENT_ITERATIONS:
         try:
             response = client.models.generate_content(
                 model="gemini-2.0-flash-001",
@@ -115,6 +115,7 @@ def main():
         except Exception as e:
             print(f"Error during generation: {e}")
             sys.exit(1)
+
         iterations += 1
 
 

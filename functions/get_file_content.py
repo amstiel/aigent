@@ -1,5 +1,7 @@
 import os
+
 from google.genai import types
+
 from config import MAX_CHARACTERS_PER_FILE
 
 schema_get_file_content = types.FunctionDeclaration(
