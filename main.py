@@ -4,15 +4,26 @@ from google import genai
 from dotenv import load_dotenv
 from google.genai import types
 
+from call_function import call_function
+from functions.available_functions import available_functions
+
 
 load_dotenv()
 
+is_verbose = False
 
 api_key = os.environ.get("GEMINI_API_KEY")
-
 client = genai.Client(api_key=api_key)
 
-is_verbose = False
+system_prompt = """
+You are a helpful AI coding agent.
+
+When a user asks a question or makes a request, make a function call plan. You can perform the following operations:
+
+- List files and directories
+
+All paths you provide should be relative to the working directory. You do not need to specify the working directory in your function calls as it is automatically injected for security reasons.
+"""
 
 
 def main():
@@ -34,9 +45,36 @@ def main():
     response = client.models.generate_content(
         model="gemini-2.0-flash-001",
         contents=messages,
+        config=types.GenerateContentConfig(
+            system_instruction=system_prompt, tools=[available_functions]
+        ),
     )
 
-    print(response.text)
+    if response.function_calls is not None:
+        call_results = []
+
+        for function_call in response.function_calls:
+            call_result = call_function(function_call, is_verbose)
+
+            if call_result.parts is None:
+                raise Exception(
+                    f"Error: function {function_call.name}({function_call.args}) cannot be called"
+                )
+
+            function_response = call_result.parts[0].function_response
+
+            if function_response is None:
+                raise Exception(
+                    f"Error: function {function_call.name}({function_call.args}) has no response"
+                )
+
+            if is_verbose:
+                print(f"-> {function_response.response}")
+
+            call_results.append(call_result)
+
+    else:
+        print(response.text)
 
     if (response.usage_metadata is not None) and is_verbose:
         print("\n")
